@@ -1,0 +1,10 @@
+#!/bin/sh
+[ -n "${IPKG_INSTROOT}" ] || {
+	for t in Nova NovaHUD NovaNebula NovaCyber; do uci -q delete luci.themes.$t; done
+	case "$(uci -q get luci.main.mediaurlbase)" in
+		/luci-static/nova*) uci -q set luci.main.mediaurlbase='/luci-static/bootstrap' ;;
+	esac
+	uci -q commit luci
+	rm -f /tmp/luci-indexcache*
+}
+exit 0

@@ -1,0 +1,115 @@
+{#
+ luci-theme-nova — a sci-fi themed LuCI skin with three variants (HUD / Nebula / Cyber).
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const hostname = striptags(boardinfo.hostname ?? '?');
+	const fixed = match(theme ?? '', /^nova-(hud|nebula|cyber)$/);
+	const variant = fixed ? fixed[1] : 'hud';
+	const ptitle = dispatched?.title ? striptags(_(dispatched.title)) : '';
+	const ver = 'v=1.0.0';
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-darkmode="true" data-nx="{{ variant }}"{{ fixed ? ' data-nx-fixed="1"' : '' }}>
+	<head>
+		<meta charset="utf-8">
+		<title>{{ hostname }}{{ ptitle ? ` | ${ptitle}` : '' }}</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<meta name="theme-color" content="#05070f">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="darkreader-lock">
+		<script>
+			(function(d){try{
+				var r=d.documentElement,v=localStorage.getItem('nx-variant'),f=localStorage.getItem('nx-fx');
+				if(!r.hasAttribute('data-nx-fixed')&&/^(hud|nebula|cyber)$/.test(v))r.setAttribute('data-nx',v);
+				if(f==='off'||(f===null&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))r.setAttribute('data-nx-fx','off');
+			}catch(e){}})(document);
+		</script>
+		<link rel="stylesheet" href="{{ media }}/base.css?{{ ver }}">
+		<link rel="stylesheet" media="screen and (max-width: 854px)" href="{{ media }}/mobile.css?{{ ver }}">
+		<link rel="stylesheet" href="{{ media }}/nova.css?{{ ver }}">
+		<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js?{{ ver }}"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}{{ blank_page ? ' nx-blank' : '' }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+		<canvas id="nx-bg" aria-hidden="true"></canvas>
+		<div class="nx-scan" aria-hidden="true"></div>
+		{% if (!blank_page): %}
+		<div class="nx-app">
+			<aside class="nx-side" id="nx-side">
+				<a class="nx-brand" href="{{ dispatcher.build_url() }}">
+					<span class="nx-mark"><svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.01M10 17h.01M7 13l-2-8M17 13l2-8"/></svg></span>
+					<span class="nx-brand-t"><b>{{ hostname }}</b><small>{{ version.distname }} {{ version.distversion }}</small></span>
+				</a>
+				<nav class="nx-menu" id="nx-menu"></nav>
+				<div class="nx-mini" id="nx-mini" hidden>
+					<div class="nx-mini-r"><span>CPU</span><b id="nx-mini-cpu">-</b></div><div class="nx-mini-b"><i id="nx-mini-cpu-b"></i></div>
+					<div class="nx-mini-r"><span>MEM</span><b id="nx-mini-mem">-</b></div><div class="nx-mini-b"><i id="nx-mini-mem-b"></i></div>
+				</div>
+			</aside>
+			<div class="nx-mask" id="nx-mask"></div>
+
+			<div class="nx-main">
+				<div class="nx-top">
+					<button type="button" class="nx-burger" id="nx-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+					<div class="nx-crumb">
+						<small id="nx-path"></small>
+						<h1 class="nx-title nx-glitch" data-text="{{ ptitle }}">{{ ptitle }}</h1>
+					</div>
+					<div class="nx-sp"></div>
+					<div id="indicators" class="nx-ind"></div>
+					<div class="nx-clock" id="nx-clock"></div>
+					<button type="button" class="nx-btn" id="nx-variant" title="切换风格 / Style"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="16" cy="10" r="1.5"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg></button>
+					<button type="button" class="nx-btn" id="nx-fx" title="动画效果 / Effects"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
+					{% if (dispatcher.lookup('admin/logout')): %}
+					<a class="nx-btn" href="{{ dispatcher.build_url('admin/logout') }}" title="{{ _('Log out') }}"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>
+					{% endif %}
+				</div>
+
+				<div id="maincontent" class="nx-content">
+					{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+					<div class="alert-message warning">
+						<h4>{{ _('No password set!') }}</h4>
+						<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+						{% if (dispatcher.lookup("admin/system/admin")): %}
+						<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+						{% endif %}
+					</div>
+					{% endif %}
+
+					{% if (boardinfo.rootfs_type == "initramfs"): %}
+					<div class="alert-message warning">
+						<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+						<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+						{% if (dispatcher.lookup("admin/system/flash")): %}
+						<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+						{% endif %}
+					</div>
+					{% endif %}
+
+					<noscript>
+						<div class="alert-message warning">
+							<h4>{{ _('JavaScript required!') }}</h4>
+							<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+						</div>
+					</noscript>
+
+					<div id="tabmenu" style="display:none"></div>
+		{% endif %}

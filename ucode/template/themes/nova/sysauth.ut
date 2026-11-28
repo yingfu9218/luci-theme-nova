@@ -1,0 +1,42 @@
+{#
+ luci-theme-nova login page
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{% include('header', { blank_page: true }) %}
+
+{%
+	const board = ubus.call('system', 'board') ?? {};
+%}
+
+<div class="nx-login">
+	<form method="post" class="nx-login-card" autocomplete="on">
+		<div class="nx-login-core" aria-hidden="true">
+			<i class="r1"></i><i class="r2"></i><i class="r3"></i>
+			<svg viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.01M10 17h.01M7 13l-2-8M17 13l2-8"/></svg>
+		</div>
+		<h2 class="nx-glitch" data-text="{{ striptags(board.hostname ?? 'OpenWrt') }}">{{ striptags(board.hostname ?? 'OpenWrt') }}</h2>
+		<p class="nx-login-sub">{{ striptags(board.model ?? '') }} · {{ _('Authorization Required') }}</p>
+
+		{% if (fuser): %}
+		<div class="nx-login-err">{{ _('Invalid username and/or password! Please try again.') }}</div>
+		{% endif %}
+
+		<label class="nx-field">
+			<span>{{ _('Username') }}</span>
+			<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser ?? 'root', true) }}">
+		</label>
+		<label class="nx-field">
+			<span>{{ _('Password') }}</span>
+			<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" autofocus>
+		</label>
+		<button class="nx-login-btn" type="submit"><span>{{ _('Log in') }}</span></button>
+		<div class="nx-login-foot">
+			<button type="button" class="nx-dot" data-v="hud" title="HUD"></button>
+			<button type="button" class="nx-dot" data-v="nebula" title="Nebula"></button>
+			<button type="button" class="nx-dot" data-v="cyber" title="Cyber"></button>
+		</div>
+	</form>
+</div>
+
+{% include('footer', { blank_page: true }) %}

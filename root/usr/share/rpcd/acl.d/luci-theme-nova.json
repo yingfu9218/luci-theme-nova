@@ -1,0 +1,18 @@
+{
+	"luci-theme-nova": {
+		"description": "Grant access to data shown on the Nova theme dashboard",
+		"read": {
+			"file": {
+				"/proc/stat": [ "read" ],
+				"/proc/sys/net/netfilter/nf_conntrack_count": [ "read" ],
+				"/proc/sys/net/netfilter/nf_conntrack_max": [ "read" ]
+			},
+			"ubus": {
+				"system": [ "info", "board" ],
+				"network.interface": [ "dump" ],
+				"luci": [ "getCPUUsage", "getTempInfo", "getOnlineUsers", "getRealtimeStats" ],
+				"luci-rpc": [ "getDHCPLeases" ]
+			}
+		}
+	}
+}

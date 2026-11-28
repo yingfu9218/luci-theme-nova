@@ -1,0 +1,18 @@
+#!/bin/sh
+# Register Nova theme variants with LuCI.
+
+for v in hud nebula cyber; do
+	[ -e /www/luci-static/nova-$v ] || ln -s nova /www/luci-static/nova-$v
+	[ -e /usr/share/ucode/luci/template/themes/nova-$v ] || ln -s nova /usr/share/ucode/luci/template/themes/nova-$v
+done
+
+uci -q batch <<-UCI
+	set luci.themes.Nova=/luci-static/nova
+	set luci.themes.NovaHUD=/luci-static/nova-hud
+	set luci.themes.NovaNebula=/luci-static/nova-nebula
+	set luci.themes.NovaCyber=/luci-static/nova-cyber
+	commit luci
+UCI
+
+rm -f /tmp/luci-indexcache* 2>/dev/null
+exit 0

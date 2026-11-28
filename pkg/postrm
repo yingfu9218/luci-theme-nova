@@ -1,10 +1,17 @@
 #!/bin/sh
-[ -n "${IPKG_INSTROOT}" ] || {
-	for t in Nova NovaHUD NovaNebula NovaCyber; do uci -q delete luci.themes.$t; done
-	case "$(uci -q get luci.main.mediaurlbase)" in
-		/luci-static/nova*) uci -q set luci.main.mediaurlbase='/luci-static/bootstrap' ;;
-	esac
-	uci -q commit luci
-	rm -f /tmp/luci-indexcache*
-}
+# On removal fall back to bootstrap if a Nova variant was active. opkg runs this
+# for upgrades and --force-reinstall too, so remember the active variant in
+# /tmp; the uci-defaults script restores it when the package is installed again.
+[ -n "${IPKG_INSTROOT}" ] && exit 0
+
+cur="$(uci -q get luci.main.mediaurlbase)"
+case "$cur" in
+	/luci-static/nova*)
+		echo "$cur" > /tmp/.nova-theme
+		uci -q set luci.main.mediaurlbase='/luci-static/bootstrap'
+		;;
+esac
+for t in Nova NovaHUD NovaNebula NovaCyber; do uci -q delete luci.themes.$t; done
+uci -q commit luci
+rm -f /tmp/luci-indexcache*
 exit 0

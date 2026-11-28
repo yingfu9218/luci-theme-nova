@@ -18,6 +18,6 @@
 		</div>
 		<script>L.require('menu-nova')</script>
 		{% endif %}
-		<script src="{{ media }}/nova.js?v=1.0.0"></script>
+		<script src="{{ media }}/nova.js?v=1.0.1"></script>
 	</body>
 </html>

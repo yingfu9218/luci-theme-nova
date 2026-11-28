@@ -108,6 +108,12 @@
 }
 
 :root {
+	/* bootstrap derives these from the text hue at 100% saturation, which turns
+	   "low" text into a deep purple/blue on our dark backgrounds */
+	--text-color-highest: var(--nx-fg);
+	--text-color-high: var(--nx-fg);
+	--text-color-medium: var(--nx-muted);
+	--text-color-low: color-mix(in srgb, var(--nx-muted) 80%, var(--nx-bg));
 	--primary-color-high: var(--nx-c1);
 	--primary-color-medium: var(--nx-c1);
 	--primary-color-low: var(--nx-c1);
@@ -736,6 +742,92 @@ html[data-nx] .oc .stat-value { font-family: var(--nx-num); text-shadow: 0 0 12p
 html[data-nx] .oc .version-display { background: rgba(0, 0, 0, .25); border-color: var(--nx-line); }
 
 html[data-nx="cyber"] .oc .cbi-button { clip-path: none; }
+
+
+/* ================================================================ third-party: luci-app-timecontrol
+ * The app injects hard-coded light styles (#fff cards, #f0f0f0 buttons) at runtime;
+ * the html[data-nx] prefix outranks them. */
+html[data-nx] .tc-card-view { padding: 0; }
+html[data-nx] .tc-card-view .tc-card {
+	position: relative; margin-bottom: 10px; padding: 12px 14px 12px 16px;
+	background: rgba(var(--nx-c1-rgb), .045); border: 1px solid var(--nx-line); border-radius: var(--nx-r-sm);
+	color: var(--nx-fg); transition: border-color .25s, box-shadow .25s, background .25s;
+}
+html[data-nx] .tc-card-view .tc-card::before {
+	content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px;
+	background: var(--nx-ok); box-shadow: 0 0 8px var(--nx-ok); opacity: .85;
+}
+html[data-nx] .tc-card-view .tc-card:has(.rule-status-indicator.blocked) {
+	border-color: color-mix(in srgb, var(--nx-err) 55%, transparent);
+	background: color-mix(in srgb, var(--nx-err) 9%, transparent);
+	box-shadow: 0 0 16px color-mix(in srgb, var(--nx-err) 22%, transparent);
+}
+html[data-nx] .tc-card-view .tc-card:has(.rule-status-indicator.blocked)::before { background: var(--nx-err); box-shadow: 0 0 10px var(--nx-err); }
+html[data-nx] .tc-card-view .tc-card.disabled { opacity: .5; }
+html[data-nx] .tc-card-view .tc-card.disabled::before { background: var(--nx-muted); box-shadow: none; }
+html[data-nx] .tc-card-view .tc-card:hover { border-color: var(--nx-line-2); }
+html[data-nx] .tc-card-header { gap: 10px; min-width: 0; }
+html[data-nx] .tc-card-header > * { margin-right: 0; }
+html[data-nx] .tc-card-name { color: var(--nx-fg); font-size: 15px; font-weight: 700; letter-spacing: .02em; flex: 0 1 auto; min-width: 0; }
+html[data-nx] .tc-card-mac { margin: 0 !important; color: var(--nx-muted); font-family: var(--nx-mono); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+html[data-nx] .tc-card-info { margin-top: 8px; color: var(--nx-fg); opacity: .9; font-family: var(--nx-num); font-size: 14px; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+html[data-nx] .tc-card-info .quota-remaining { color: var(--nx-c1); font-weight: 700; text-shadow: 0 0 8px var(--nx-glow); }
+html[data-nx] .tc-card-quota { color: var(--nx-muted); }
+
+html[data-nx] .rule-status-indicator.active { background: var(--nx-ok); box-shadow: 0 0 8px var(--nx-ok); }
+html[data-nx] .rule-status-indicator.blocked { background: var(--nx-err); }
+html[data-nx] .rule-status-indicator.disabled { background: transparent; border-color: var(--nx-muted); }
+
+html[data-nx] .tc-edit-btn {
+	width: 34px; height: 34px; min-width: 34px; padding: 0; line-height: 1;
+	background: rgba(var(--nx-c1-rgb), .08); border: 1px solid var(--nx-line-2); color: var(--nx-fg); font-size: 15px;
+}
+html[data-nx] .tc-edit-btn:hover { background: var(--nx-c1); color: var(--nx-on); box-shadow: 0 0 14px rgba(var(--nx-c1-rgb), .5); }
+
+/* bottom-sheet editor */
+html[data-nx] .tc-edit-overlay, html[data-nx] .week-popover-overlay { background: rgba(2, 4, 12, .62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html[data-nx] .tc-edit-modal {
+	background: hsl(var(--background-color-high-hsl)); color: var(--nx-fg);
+	border: 1px solid var(--nx-line-2); border-bottom: 0; border-radius: calc(var(--nx-r) + 4px) calc(var(--nx-r) + 4px) 0 0;
+	box-shadow: 0 -10px 50px rgba(0, 0, 0, .55), 0 0 28px var(--nx-glow);
+	padding-bottom: env(safe-area-inset-bottom);
+}
+html[data-nx] .tc-edit-header, html[data-nx] .tc-edit-footer { border-color: var(--nx-line); }
+html[data-nx] .tc-edit-header h3 { color: var(--nx-fg); font-family: var(--nx-title-font); letter-spacing: .04em; }
+html[data-nx] .tc-edit-close { color: var(--nx-muted); background: transparent; border: 0; padding: 0; line-height: 1; }
+html[data-nx] .tc-edit-close:hover { color: var(--nx-fg); background: var(--nx-hover); box-shadow: none; }
+html[data-nx] .tc-edit-field label { color: var(--nx-muted); }
+html[data-nx] .tc-edit-field input[type="text"], html[data-nx] .tc-edit-field input[type="time"], html[data-nx] .tc-edit-field input[type="number"] {
+	background: rgba(0, 0, 0, .3); border: 1px solid var(--nx-line); color: var(--nx-fg); border-radius: var(--nx-r-sm); color-scheme: dark;
+}
+html[data-nx] .tc-edit-field input:focus { border-color: var(--nx-c1); box-shadow: 0 0 0 3px rgba(var(--nx-c1-rgb), .18); }
+html[data-nx] .tc-edit-week-group label { color: var(--nx-fg); border-color: var(--nx-line); border-radius: var(--nx-r-sm); background: rgba(0, 0, 0, .2); }
+html[data-nx] .tc-edit-week-group label { gap: 8px; padding: 4px 12px; }
+html[data-nx] .tc-edit-week-group input { margin: 0; }
+html[data-nx] .tc-edit-week-group label.checked { background: rgba(var(--nx-c1-rgb), .16); border-color: var(--nx-c1); box-shadow: 0 0 10px rgba(var(--nx-c1-rgb), .25); }
+html[data-nx] .tc-edit-week-shortcuts button, html[data-nx] .week-popover-buttons button {
+	background: rgba(var(--nx-c1-rgb), .06); border: 1px solid var(--nx-line-2); color: var(--nx-fg); border-radius: var(--nx-pill); line-height: 1.6;
+}
+html[data-nx] .tc-edit-week-shortcuts button:hover, html[data-nx] .week-popover-buttons button:hover { background: rgba(var(--nx-c1-rgb), .16); }
+html[data-nx] .tc-edit-footer .tc-btn-cancel { background: transparent; border: 1px solid var(--nx-line-2); color: var(--nx-fg); }
+html[data-nx] .tc-edit-footer .tc-btn-cancel:hover { background: var(--nx-hover); }
+html[data-nx] .tc-edit-footer .tc-btn-save { background: var(--nx-c1); color: var(--nx-on); font-weight: 600; box-shadow: 0 0 16px rgba(var(--nx-c1-rgb), .4); }
+html[data-nx="nebula"] .tc-edit-footer .tc-btn-save { background: linear-gradient(90deg, var(--nx-c1), var(--nx-c2)); color: #fff; }
+html[data-nx="cyber"] .tc-edit-footer .tc-btn-save { background: var(--nx-c2); color: #fff; }
+html[data-nx] .tc-edit-footer .tc-btn-save:hover { filter: brightness(1.1); }
+html[data-nx] .tc-edit-delete { background: color-mix(in srgb, var(--nx-err) 8%, transparent); border-color: color-mix(in srgb, var(--nx-err) 60%, transparent); color: var(--nx-err); border-radius: var(--nx-r-sm); }
+html[data-nx] .tc-edit-delete:hover { background: color-mix(in srgb, var(--nx-err) 18%, transparent); }
+
+/* desktop table: week picker */
+html[data-nx] .week-summary-btn { background: rgba(0, 0, 0, .28); border: 1px solid var(--nx-line); color: var(--nx-fg); border-radius: var(--nx-r-sm); }
+html[data-nx] .week-summary-btn:hover { border-color: var(--nx-c1); background: rgba(var(--nx-c1-rgb), .1); }
+html[data-nx] .week-popover { background: hsl(var(--background-color-high-hsl)); color: var(--nx-fg); border: 1px solid var(--nx-line-2); border-radius: var(--nx-r); box-shadow: 0 20px 60px rgba(0, 0, 0, .55), 0 0 24px var(--nx-glow); }
+html[data-nx] .week-popover-close { color: var(--nx-muted); background: transparent; border: 0; line-height: 1; padding: 4px 8px; }
+
+/* status line: inline color:green / red / #c00 / #666 */
+html[data-nx] #service_status span[style*="green"] { color: var(--nx-ok) !important; }
+html[data-nx] #service_status span[style*="red"], html[data-nx] #service_status strong[style*="#c00"] { color: var(--nx-err) !important; }
+html[data-nx] #service_status strong[style*="#666"], html[data-nx] .cbi-section em[style*="#999"] { color: var(--nx-muted) !important; }
 
 /* ================================================================ login */
 body.nx-blank { display: flex; min-height: 100vh; align-items: center; justify-content: center; }

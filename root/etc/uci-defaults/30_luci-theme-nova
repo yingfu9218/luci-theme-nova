@@ -14,5 +14,15 @@ uci -q batch <<-UCI
 	commit luci
 UCI
 
+# Restore the variant that was active before an upgrade / reinstall (see postrm).
+if [ -f /tmp/.nova-theme ]; then
+	prev="$(cat /tmp/.nova-theme)"
+	case "$prev" in
+		/luci-static/nova|/luci-static/nova-hud|/luci-static/nova-nebula|/luci-static/nova-cyber)
+			uci -q set luci.main.mediaurlbase="$prev" && uci -q commit luci ;;
+	esac
+	rm -f /tmp/.nova-theme
+fi
+
 rm -f /tmp/luci-indexcache* 2>/dev/null
 exit 0

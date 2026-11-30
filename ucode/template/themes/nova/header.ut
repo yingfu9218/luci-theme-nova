@@ -11,7 +11,7 @@
 	const fixed = match(theme ?? '', /^nova-(hud|nebula|cyber)$/);
 	const variant = fixed ? fixed[1] : 'hud';
 	const ptitle = dispatched?.title ? striptags(_(dispatched.title)) : '';
-	const ver = 'v=1.0.1';
+	const ver = 'v=1.0.2';
 
 	http.prepare_content('text/html; charset=UTF-8');
 -%}

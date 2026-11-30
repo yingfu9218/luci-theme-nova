@@ -3,7 +3,7 @@
 # Output: dist/luci-theme-nova_<ver>_all.ipk
 set -e
 cd "$(dirname "$0")"
-VER=1.0.1-r1
+VER=1.0.2-r1
 OUT=dist
 WORK=$(mktemp -d)
 trap 'rm -r "$WORK"' EXIT

@@ -37,11 +37,11 @@
 ```
 
 ```bash
-scp -O dist/luci-theme-nova_1.0.1-r1_all.ipk root@192.168.2.1:/tmp/
+scp -O dist/luci-theme-nova_1.0.2-r1_all.ipk root@192.168.2.1:/tmp/
 ```
 
 ```bash
-ssh root@192.168.2.1 opkg install /tmp/luci-theme-nova_1.0.1-r1_all.ipk
+ssh root@192.168.2.1 opkg install /tmp/luci-theme-nova_1.0.2-r1_all.ipk
 ```
 
 装好后在「系统 → 系统 → 语言和界面」里选择 Nova / NovaHUD / NovaNebula / NovaCyber。

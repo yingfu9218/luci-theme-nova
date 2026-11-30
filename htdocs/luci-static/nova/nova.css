@@ -315,7 +315,7 @@ p { color: inherit; }
 	padding: 18px 20px;
 	margin: 0 0 18px;
 	box-shadow: 0 10px 34px rgba(0, 0, 0, .28);
-	animation: nx-rise .6s var(--nx-ease) both;
+	animation: nx-rise .6s var(--nx-ease) backwards;
 }
 .nx-content .cbi-section .cbi-section,
 .nx-content .cbi-section .cbi-tblsection,
@@ -537,7 +537,7 @@ input[type="checkbox"]::after, input[type="radio"]::after { color: var(--nx-on);
 .modal {
 	background: hsl(var(--background-color-high-hsl)); border: 1px solid var(--nx-line-2); border-radius: var(--nx-r);
 	box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 30px var(--nx-glow); color: var(--nx-fg); padding: 20px 22px 14px;
-	animation: nx-pop .35s var(--nx-ease) both;
+	animation: nx-pop .35s var(--nx-ease) backwards;
 }
 .modal h4 { font-family: var(--nx-title-font); color: var(--nx-fg); letter-spacing: .04em; margin-bottom: 10px; }
 .modal > .button-row { gap: 8px; }
@@ -567,7 +567,7 @@ hr { border-color: var(--nx-line); }
 	position: relative; min-width: 0;
 	background: var(--nx-card); border: 1px solid var(--nx-line); border-radius: var(--nx-r);
 	padding: 18px 20px; box-shadow: 0 10px 34px rgba(0, 0, 0, .28);
-	animation: nx-rise .7s var(--nx-ease) both; animation-delay: calc(var(--i, 0) * 70ms);
+	animation: nx-rise .7s var(--nx-ease) backwards; animation-delay: calc(var(--i, 0) * 70ms);
 }
 :root[data-nx="nebula"] .nx-card { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 :root[data-nx="cyber"] .nx-card {
@@ -823,6 +823,19 @@ html[data-nx] .week-summary-btn { background: rgba(0, 0, 0, .28); border: 1px so
 html[data-nx] .week-summary-btn:hover { border-color: var(--nx-c1); background: rgba(var(--nx-c1-rgb), .1); }
 html[data-nx] .week-popover { background: hsl(var(--background-color-high-hsl)); color: var(--nx-fg); border: 1px solid var(--nx-line-2); border-radius: var(--nx-r); box-shadow: 0 20px 60px rgba(0, 0, 0, .55), 0 0 24px var(--nx-glow); }
 html[data-nx] .week-popover-close { color: var(--nx-muted); background: transparent; border: 0; line-height: 1; padding: 4px 8px; }
+html[data-nx] .week-popover { z-index: 10001; min-width: 260px; padding: 14px 16px; }
+html[data-nx] .week-popover-overlay { z-index: 10000; }
+html[data-nx] .week-popover-header { color: var(--nx-fg); font-size: 14px; letter-spacing: .04em; margin-bottom: 10px; }
+html[data-nx] .week-popover-buttons { flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+html[data-nx] .week-popover-buttons button { padding: 3px 12px; font-size: 12px; line-height: 1.6; white-space: nowrap; flex: none; clip-path: none; }
+html[data-nx] .week-popover-checkboxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html[data-nx] .week-popover-checkboxes label {
+	gap: 6px; min-width: 0; min-height: 34px; padding: 0 8px; white-space: nowrap; color: var(--nx-fg);
+	border: 1px solid var(--nx-line); border-radius: var(--nx-r-sm); background: rgba(0, 0, 0, .2); transition: border-color .2s, background .2s;
+}
+html[data-nx] .week-popover-checkboxes label:has(input:checked) { border-color: var(--nx-c1); background: rgba(var(--nx-c1-rgb), .14); }
+html[data-nx] .week-popover-checkboxes input { margin: 0; flex: none; }
+@media (max-width: 520px) { html[data-nx] .week-popover-checkboxes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* status line: inline color:green / red / #c00 / #666 */
 html[data-nx] #service_status span[style*="green"] { color: var(--nx-ok) !important; }
@@ -837,7 +850,7 @@ body.nx-blank { display: flex; min-height: 100vh; align-items: center; justify-c
 	background: var(--nx-card); border: 1px solid var(--nx-line-2); border-radius: calc(var(--nx-r) + 4px);
 	box-shadow: 0 30px 90px rgba(0, 0, 0, .55), 0 0 40px var(--nx-glow);
 	-webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-	animation: nx-pop .7s var(--nx-ease) both;
+	animation: nx-pop .7s var(--nx-ease) backwards;
 }
 :root[data-nx="hud"] .nx-login-card::after { content: ""; position: absolute; inset: -1px; pointer-events: none; --k: var(--nx-c1);
 	background: linear-gradient(var(--k), var(--k)) left top / 18px 2px, linear-gradient(var(--k), var(--k)) left top / 2px 18px, linear-gradient(var(--k), var(--k)) right top / 18px 2px, linear-gradient(var(--k), var(--k)) right top / 2px 18px, linear-gradient(var(--k), var(--k)) left bottom / 18px 2px, linear-gradient(var(--k), var(--k)) left bottom / 2px 18px, linear-gradient(var(--k), var(--k)) right bottom / 18px 2px, linear-gradient(var(--k), var(--k)) right bottom / 2px 18px;
@@ -880,6 +893,8 @@ body.nx-blank { display: flex; min-height: 100vh; align-items: center; justify-c
 :root[data-nx-fixed] .nx-login-foot { display: none; }
 
 /* ================================================================ animations */
+/* entrance animations use fill-mode "backwards": a retained transform would make every
+   card a containing block for position:fixed popovers (plugins) and trap them inside. */
 @keyframes nx-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes nx-pop { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes nx-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
